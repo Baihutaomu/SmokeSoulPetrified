@@ -24,6 +24,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_key.h"
 #include "bsp_oled.h"
 /* USER CODE END Includes */
 
@@ -94,18 +95,49 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM8_Init();
   MX_TIM12_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
 
+  // OLED初始化
   OLED_Init();
 
-  OLED_Printf(0, 0, "Hello World");
+  // 开启主Tick
+  HAL_TIM_Base_Start_IT(&htim7);
 
+
+  OLED_Printf(0, 0, "Hello World");
+  OLED_Printf(1, 0, "    K1 K2 K3 K4 ");
+  OLED_Printf(2, 0, "p:");
+  OLED_Printf(3, 0, "n:");
+
+  uint8_t n_k1 = 0;
+  uint8_t n_k2 = 0;
+  uint8_t n_k3 = 0;
+  uint8_t n_k4 = 0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    if(Key_Clicked(KEY_1)) {
+      ++n_k1;
+    }
+    if(Key_Clicked(KEY_2)) {
+      ++n_k2;
+    }
+    if(Key_Clicked(KEY_3)) {
+      ++n_k3;
+    }
+    if(Key_Clicked(KEY_4)) {
+      ++n_k4;
+    }
+
+    OLED_Printf(2, 4, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
+    OLED_Printf(3, 4, "%d", n_k1);
+    OLED_Printf(3, 7, "%d", n_k2);
+    OLED_Printf(3, 10, "%d", n_k3);
+    OLED_Printf(3, 13, "%d", n_k4);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

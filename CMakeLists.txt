@@ -51,6 +51,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_oled_port.c
     BSP/Src/bsp_oled_font.c
     BSP/Src/bsp_pwm.c
+    App/Src/app_callback.c
 )
 
 # Add include paths
