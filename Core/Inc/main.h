@@ -57,6 +57,34 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define KEY1_Pin GPIO_PIN_13
+#define KEY1_GPIO_Port GPIOC
+#define KEY2_Pin GPIO_PIN_14
+#define KEY2_GPIO_Port GPIOC
+#define KEY3_Pin GPIO_PIN_15
+#define KEY3_GPIO_Port GPIOC
+#define KEY4_Pin GPIO_PIN_2
+#define KEY4_GPIO_Port GPIOC
+#define OLED_SCL_I2C2_Pin GPIO_PIN_10
+#define OLED_SCL_I2C2_GPIO_Port GPIOB
+#define OLED_SDA_I2C2_Pin GPIO_PIN_11
+#define OLED_SDA_I2C2_GPIO_Port GPIOB
+#define M2_PWMB_TIM12_CH2_Pin GPIO_PIN_15
+#define M2_PWMB_TIM12_CH2_GPIO_Port GPIOB
+#define M1_PWMB_TIM8_CH3_Pin GPIO_PIN_8
+#define M1_PWMB_TIM8_CH3_GPIO_Port GPIOC
+#define M1_PWMA_TIM1_CH2_Pin GPIO_PIN_9
+#define M1_PWMA_TIM1_CH2_GPIO_Port GPIOA
+#define M2_PWMA_TIM1_CH3_Pin GPIO_PIN_10
+#define M2_PWMA_TIM1_CH3_GPIO_Port GPIOA
+#define M1_EA_TIM2_CH1_Pin GPIO_PIN_15
+#define M1_EA_TIM2_CH1_GPIO_Port GPIOA
+#define M1_EB_TIM2_CH2_Pin GPIO_PIN_3
+#define M1_EB_TIM2_CH2_GPIO_Port GPIOB
+#define M2_EA_TIM3_CH1_Pin GPIO_PIN_4
+#define M2_EA_TIM3_CH1_GPIO_Port GPIOB
+#define M2_EB_TIM3_CH2_Pin GPIO_PIN_5
+#define M2_EB_TIM3_CH2_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
