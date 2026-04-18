@@ -105,10 +105,10 @@ int main(void)
   HAL_TIM_Base_Start_IT(&htim7);
 
 
-  OLED_Printf(0, 0, "Hello World");
-  OLED_Printf(1, 0, "    K1 K2 K3 K4 ");
-  OLED_Printf(2, 0, "p:");
-  OLED_Printf(3, 0, "n:");
+  OLED_Printf(1, 1, "Hello World");
+  OLED_Printf(2, 1, "    K1 K2 K3 K4 ");
+  OLED_Printf(3, 1, "p:");
+  OLED_Printf(4, 1, "n:");
 
   uint8_t n_k1 = 0;
   uint8_t n_k2 = 0;

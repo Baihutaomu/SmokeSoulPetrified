@@ -79,9 +79,9 @@ void OLED_Printf(uint8_t line, uint8_t columns, char *format, ...)
   va_end(arg);
 
   for(uint8_t i = 0; string[i] != '\0'; ++i) {
-    OLED_SetCursor(line * 2, (columns + i) * 8);
+    OLED_SetCursor((line - 1) * 2, (columns - 1 + i) * 8);
     OLED_Port_WriteData(OLED_Font[string[i] - ' '], 8);
-    OLED_SetCursor(line * 2 + 1, (columns + i) * 8);
+    OLED_SetCursor((line - 1) * 2 + 1, (columns - 1 + i) * 8);
     OLED_Port_WriteData(OLED_Font[string[i] - ' '] + 8, 8);
   }
 }
