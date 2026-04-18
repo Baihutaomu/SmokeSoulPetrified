@@ -133,11 +133,11 @@ int main(void)
       ++n_k4;
     }
 
-    OLED_Printf(2, 4, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
-    OLED_Printf(3, 4, "%d", n_k1);
-    OLED_Printf(3, 7, "%d", n_k2);
-    OLED_Printf(3, 10, "%d", n_k3);
-    OLED_Printf(3, 13, "%d", n_k4);
+    OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
+    OLED_Printf(4, 5, "%d", n_k1);
+    OLED_Printf(4, 8, "%d", n_k2);
+    OLED_Printf(4, 11, "%d", n_k3);
+    OLED_Printf(4, 14, "%d", n_k4);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
