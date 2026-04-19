@@ -26,6 +26,7 @@
 /* USER CODE BEGIN Includes */
 #include "bsp_key.h"
 #include "bsp_oled.h"
+#include "bsp_pwm.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,19 +102,28 @@ int main(void)
   // OLED初始化
   OLED_Init();
 
+  // 开启PWM
+  // PWM_Start();
+
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
-
+  // OLED测试
   OLED_Printf(1, 1, "Hello World");
   OLED_Printf(2, 1, "    K1 K2 K3 K4 ");
   OLED_Printf(3, 1, "p:");
   OLED_Printf(4, 1, "n:");
 
+  // 按键测试
   uint8_t n_k1 = 0;
   uint8_t n_k2 = 0;
   uint8_t n_k3 = 0;
   uint8_t n_k4 = 0;
+
+  // PWM测试
+  PWM_SetM1(300);
+  PWM_SetM2(300);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
