@@ -47,6 +47,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     BSP/Src/bsp_encoder.c
     BSP/Src/bsp_key.c
+    BSP/Src/bsp_key_port.c
     BSP/Src/bsp_oled.c
     BSP/Src/bsp_oled_port.c
     BSP/Src/bsp_oled_font.c

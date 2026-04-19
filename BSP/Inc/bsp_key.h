@@ -8,6 +8,7 @@
 #define KEY_3 0x04
 #define KEY_4 0x08
 
+void Key_Init(void);
 uint8_t Key_Clicked(uint8_t key);
 uint8_t Key_Pressed(uint8_t key);
 

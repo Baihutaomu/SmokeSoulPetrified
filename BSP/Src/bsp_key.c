@@ -1,7 +1,14 @@
 #include "bsp_key.h"
 
+#include "bsp_key_port.h"
+
 uint8_t key_clicked;
 uint8_t key_pressed;
+
+void Key_Init(void)
+{
+  Key_Port_Init();
+}
 
 uint8_t Key_Clicked(uint8_t key)
 {
@@ -29,16 +36,16 @@ void Key_Tick(void)
     counter = 0;
 
     uint8_t pressed = 0;
-    if(HAL_GPIO_ReadPin(KEY1_GPIO_Port, KEY1_Pin) == GPIO_PIN_RESET) {
+    if(Key_Port_ReadPin(KEY1_GPIO_Port, KEY1_Pin) == KEY_PRESSED) {
       pressed |= KEY_1;
     }
-    if(HAL_GPIO_ReadPin(KEY2_GPIO_Port, KEY2_Pin) == GPIO_PIN_RESET) {
+    if(Key_Port_ReadPin(KEY2_GPIO_Port, KEY2_Pin) == KEY_PRESSED) {
       pressed |= KEY_2;
     }
-    if(HAL_GPIO_ReadPin(KEY3_GPIO_Port, KEY3_Pin) == GPIO_PIN_RESET) {
+    if(Key_Port_ReadPin(KEY3_GPIO_Port, KEY3_Pin) == KEY_PRESSED) {
       pressed |= KEY_3;
     }
-    if(HAL_GPIO_ReadPin(KEY4_GPIO_Port, KEY4_Pin) == GPIO_PIN_RESET) {
+    if(Key_Port_ReadPin(KEY4_GPIO_Port, KEY4_Pin) == KEY_PRESSED) {
       pressed |= KEY_4;
     }
 
