@@ -52,6 +52,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_oled_port.c
     BSP/Src/bsp_oled_font.c
     BSP/Src/bsp_pwm.c
+    BSP/Src/bsp_hwt101.c
+    BSP/Src/bsp_hwt101_port.c
+    BSP/Src/bsp_console.c
+    BSP/Src/bsp_console_port.c
     App/Src/app_callback.c
 )
 
@@ -77,3 +81,5 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
     # Add user defined libraries
 )
+
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u _printf_float)

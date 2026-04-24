@@ -53,7 +53,7 @@ extern "C" {
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-
+void Main_Tick(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
@@ -79,6 +79,10 @@ void Error_Handler(void);
 #define M2_PWMA_TIM1_CH3_GPIO_Port GPIOA
 #define M1_EA_TIM2_CH1_Pin GPIO_PIN_15
 #define M1_EA_TIM2_CH1_GPIO_Port GPIOA
+#define HWT101_TX_USART3_Pin GPIO_PIN_10
+#define HWT101_TX_USART3_GPIO_Port GPIOC
+#define HWT101_RX_USART3_Pin GPIO_PIN_11
+#define HWT101_RX_USART3_GPIO_Port GPIOC
 #define M1_EB_TIM2_CH2_Pin GPIO_PIN_3
 #define M1_EB_TIM2_CH2_GPIO_Port GPIOB
 #define M2_EA_TIM3_CH1_Pin GPIO_PIN_4

@@ -18,8 +18,10 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "dma.h"
 #include "i2c.h"
 #include "tim.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -27,6 +29,8 @@
 #include "bsp_key.h"
 #include "bsp_oled.h"
 #include "bsp_pwm.h"
+#include "bsp_console.h"
+#include "bsp_hwt101.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,6 +94,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_I2C2_Init();
   MX_TIM1_Init();
   MX_TIM2_Init();
@@ -97,6 +102,8 @@ int main(void)
   MX_TIM8_Init();
   MX_TIM12_Init();
   MX_TIM7_Init();
+  MX_USART3_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
   // OLED初始化
@@ -105,24 +112,42 @@ int main(void)
   // 开启PWM
   // PWM_Start();
 
+  // 开启串口
+  Console_Start();
+
+  // 初始化陀螺仪
+  HWT101_Init();
+
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
+
   // OLED测试
-  OLED_Printf(1, 1, "Hello World");
-  OLED_Printf(2, 1, "    K1 K2 K3 K4 ");
-  OLED_Printf(3, 1, "p:");
-  OLED_Printf(4, 1, "n:");
+  // OLED_Printf(1, 1, "Hello World");
+  // OLED_Printf(2, 1, "    K1 K2 K3 K4 ");
+  // OLED_Printf(3, 1, "p:");
+  // OLED_Printf(4, 1, "n:");
 
   // 按键测试
-  uint8_t n_k1 = 0;
-  uint8_t n_k2 = 0;
-  uint8_t n_k3 = 0;
-  uint8_t n_k4 = 0;
+  // uint8_t n_k1 = 0;
+  // uint8_t n_k2 = 0;
+  // uint8_t n_k3 = 0;
+  // uint8_t n_k4 = 0;
 
   // PWM测试
-  PWM_SetM1(300);
-  PWM_SetM2(300);
+  // PWM_SetM1(300);
+  // PWM_SetM2(500);
+
+  // 串口测试
+  // OLED_Printf(1, 1, "Hello Serial");
+
+  // 陀螺仪测试
+  OLED_Printf(1, 1, "Hello HWT101");
+
+  // 进行一个的延时
+  HAL_Delay(2000);
+
+  HWT_Test();
 
   /* USER CODE END 2 */
 
@@ -131,23 +156,28 @@ int main(void)
   while (1)
   {
     if(Key_Clicked(KEY_1)) {
-      ++n_k1;
+      // ++n_k1;
     }
     if(Key_Clicked(KEY_2)) {
-      ++n_k2;
+      // ++n_k2;
     }
     if(Key_Clicked(KEY_3)) {
-      ++n_k3;
+      // ++n_k3;
     }
     if(Key_Clicked(KEY_4)) {
-      ++n_k4;
+      // ++n_k4;
     }
 
-    OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
-    OLED_Printf(4, 5, "%d", n_k1);
-    OLED_Printf(4, 8, "%d", n_k2);
-    OLED_Printf(4, 11, "%d", n_k3);
-    OLED_Printf(4, 14, "%d", n_k4);
+    // OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
+    // OLED_Printf(4, 5, "%d", n_k1);
+    // OLED_Printf(4, 8, "%d", n_k2);
+    // OLED_Printf(4, 11, "%d", n_k3);
+    // OLED_Printf(4, 14, "%d", n_k4);
+
+    OLED_Printf(2, 1, "os: %+09.4f", HWT101_GetYawSpeedOriginal());
+    OLED_Printf(3, 1, "s:  %+09.4f", HWT101_GetYawSpeed());
+    OLED_Printf(4, 1, "y:  %+09.4f", HWT101_GetYaw());
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -201,7 +231,15 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+void Main_Tick(void)
+{
+  static uint32_t counter = 0;
+  if(++counter >= 1000) {
+    counter = 0;
 
+    // Console_Printf("Hello World\r\n");
+  }
+}
 /* USER CODE END 4 */
 
 /**
