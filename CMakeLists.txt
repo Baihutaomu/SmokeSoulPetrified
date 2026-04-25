@@ -56,6 +56,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_hwt101_port.c
     BSP/Src/bsp_console.c
     BSP/Src/bsp_console_port.c
+    BSP/Src/bsp_nchd12.c
+    BSP/Src/bsp_nchd12_port.c
     App/Src/app_callback.c
 )
 

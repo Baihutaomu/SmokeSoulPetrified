@@ -104,13 +104,14 @@ int main(void)
   MX_TIM7_Init();
   MX_USART3_UART_Init();
   MX_USART1_UART_Init();
+  MX_I2C3_Init();
   /* USER CODE BEGIN 2 */
 
   // OLED初始化
   OLED_Init();
 
   // 开启PWM
-  // PWM_Start();
+  PWM_Start();
 
   // 开启串口
   Console_Start();
@@ -135,8 +136,8 @@ int main(void)
   // uint8_t n_k4 = 0;
 
   // PWM测试
-  // PWM_SetM1(300);
-  // PWM_SetM2(500);
+  PWM_SetM1(0);
+  PWM_SetM2(0);
 
   // 串口测试
   // OLED_Printf(1, 1, "Hello Serial");
