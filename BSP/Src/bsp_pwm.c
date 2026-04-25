@@ -23,9 +23,10 @@ void PWM_Start(void)
   HAL_TIM_PWM_Start(&htim_M2B, TIM_CHANNEL_M2B);
 }
 
-void PWM_SetM1(int16_t duty)
+void PWM_Set(TIM_HandleTypeDef* htimA, uint32_t channelA,
+             TIM_HandleTypeDef* htimB, uint32_t channelB, int16_t duty)
 {
-  if(duty != PWM_BREAK) {
+  if(duty != PWM_COAST) {
     if(duty > PWM_DUTY_MAX) {
       duty = PWM_DUTY_MAX;
     }
@@ -34,49 +35,32 @@ void PWM_SetM1(int16_t duty)
     }
     if(duty != 0) {
       if(duty > 0) {
-        __HAL_TIM_SET_COMPARE(&htim_M1A, TIM_CHANNEL_M1A,
+        __HAL_TIM_SET_COMPARE(htimA, channelA,
           abs(duty * PWM_CCR_MAX / PWM_DUTY_MAX));
-        __HAL_TIM_SET_COMPARE(&htim_M1B, TIM_CHANNEL_M1B, 0);
+        __HAL_TIM_SET_COMPARE(htimB, channelB, 0);
       } else {
-        __HAL_TIM_SET_COMPARE(&htim_M1A, TIM_CHANNEL_M1A, 0);
-        __HAL_TIM_SET_COMPARE(&htim_M1B, TIM_CHANNEL_M1B,
+        __HAL_TIM_SET_COMPARE(htimA, channelA, 0);
+        __HAL_TIM_SET_COMPARE(htimB, channelB,
           abs(duty * PWM_CCR_MAX / PWM_DUTY_MAX));
       }
     } else {
-      __HAL_TIM_SET_COMPARE(&htim_M1A, TIM_CHANNEL_M1A, 0);
-      __HAL_TIM_SET_COMPARE(&htim_M1B, TIM_CHANNEL_M1B, 0);
+      __HAL_TIM_SET_COMPARE(htimA, channelA, 0);
+      __HAL_TIM_SET_COMPARE(htimB, channelB, 0);
     }
   } else {
-    __HAL_TIM_SET_COMPARE(&htim_M1A, TIM_CHANNEL_M1A, PWM_CCR_MAX);
-    __HAL_TIM_SET_COMPARE(&htim_M1B, TIM_CHANNEL_M1B, PWM_CCR_MAX);
+    __HAL_TIM_SET_COMPARE(htimA, channelA, PWM_CCR_MAX);
+    __HAL_TIM_SET_COMPARE(htimB, channelB, PWM_CCR_MAX);
   }
+}
+
+void PWM_SetM1(int16_t duty)
+{
+  PWM_Set(&htim_M1A, TIM_CHANNEL_M1A,
+          &htim_M1B, TIM_CHANNEL_M1B, (int16_t)-duty);
 }
 
 void PWM_SetM2(int16_t duty)
 {
-  if(duty != PWM_BREAK) {
-    if(duty > PWM_DUTY_MAX) {
-      duty = PWM_DUTY_MAX;
-    }
-    if(duty < -PWM_DUTY_MAX) {
-      duty = -PWM_DUTY_MAX;
-    }
-    if(duty != 0) {
-      if(duty > 0) {
-        __HAL_TIM_SET_COMPARE(&htim_M2A, TIM_CHANNEL_M2A,
-          abs(duty * PWM_CCR_MAX / PWM_DUTY_MAX));
-        __HAL_TIM_SET_COMPARE(&htim_M2B, TIM_CHANNEL_M2B, 0);
-      } else {
-        __HAL_TIM_SET_COMPARE(&htim_M2A, TIM_CHANNEL_M2A, 0);
-        __HAL_TIM_SET_COMPARE(&htim_M2B, TIM_CHANNEL_M2B,
-          abs(duty * PWM_CCR_MAX / PWM_DUTY_MAX));
-      }
-    } else {
-      __HAL_TIM_SET_COMPARE(&htim_M2A, TIM_CHANNEL_M2A, 0);
-      __HAL_TIM_SET_COMPARE(&htim_M2B, TIM_CHANNEL_M2B, 0);
-    }
-  } else {
-    __HAL_TIM_SET_COMPARE(&htim_M2A, TIM_CHANNEL_M2A, PWM_CCR_MAX);
-    __HAL_TIM_SET_COMPARE(&htim_M2B, TIM_CHANNEL_M2B, PWM_CCR_MAX);
-  }
+  PWM_Set(&htim_M2A, TIM_CHANNEL_M2A,
+          &htim_M2B, TIM_CHANNEL_M2B, duty);
 }

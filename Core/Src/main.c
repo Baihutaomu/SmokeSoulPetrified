@@ -136,19 +136,21 @@ int main(void)
   // uint8_t n_k4 = 0;
 
   // PWM测试
-  PWM_SetM1(0);
-  PWM_SetM2(0);
+  int16_t pwm1 = 0;
+  int16_t pwm2 = 0;
+
+  OLED_Printf(1, 1, "Hello PWM");
 
   // 串口测试
   // OLED_Printf(1, 1, "Hello Serial");
 
   // 陀螺仪测试
-  OLED_Printf(1, 1, "Hello HWT101");
-
-  // 进行一个的延时
-  HAL_Delay(2000);
-
-  HWT_Test();
+  // OLED_Printf(1, 1, "Hello HWT101");
+  //
+  // // 进行一个的延时
+  // HAL_Delay(2000);
+  //
+  // HWT_Test();
 
   /* USER CODE END 2 */
 
@@ -158,16 +160,23 @@ int main(void)
   {
     if(Key_Clicked(KEY_1)) {
       // ++n_k1;
+      if(pwm1 < 1000) pwm1 += 100;
     }
     if(Key_Clicked(KEY_2)) {
       // ++n_k2;
+      if(pwm1 > -1000) pwm1 -= 100;
     }
     if(Key_Clicked(KEY_3)) {
       // ++n_k3;
+      if(pwm2 < 1000) pwm2 += 100;
     }
     if(Key_Clicked(KEY_4)) {
       // ++n_k4;
+      if(pwm2 > -1000) pwm2 -= 100;
     }
+
+    PWM_SetM1(pwm1);
+    PWM_SetM2(pwm2);
 
     // OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
     // OLED_Printf(4, 5, "%d", n_k1);
@@ -175,9 +184,14 @@ int main(void)
     // OLED_Printf(4, 11, "%d", n_k3);
     // OLED_Printf(4, 14, "%d", n_k4);
 
-    OLED_Printf(2, 1, "os: %+09.4f", HWT101_GetYawSpeedOriginal());
-    OLED_Printf(3, 1, "s:  %+09.4f", HWT101_GetYawSpeed());
-    OLED_Printf(4, 1, "y:  %+09.4f", HWT101_GetYaw());
+    // OLED_Printf(2, 1, "os: %+09.4f", HWT101_GetYawSpeedOriginal());
+    // OLED_Printf(3, 1, "s:  %+09.4f", HWT101_GetYawSpeed());
+    // OLED_Printf(4, 1, "y:  %+09.4f", HWT101_GetYaw());
+
+    OLED_Printf(2, 1, "PWM1: %d    ", pwm1);
+    OLED_Printf(3, 1, "PWM2: %d    ", pwm2);
+
+    HAL_Delay(10);
 
     /* USER CODE END WHILE */
 
