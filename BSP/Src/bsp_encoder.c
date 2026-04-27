@@ -8,6 +8,7 @@
 float encoder_m1speed;
 float encoder_m2speed;
 float encoder_distance;
+float encoder_angle;
 
 void Encoder_Start(void)
 {
@@ -15,14 +16,9 @@ void Encoder_Start(void)
   HAL_TIM_Encoder_Start(&htim_E2, TIM_CHANNEL_ALL);
 }
 
-float Encoder_GetM1Speed(void)
+float Encoder_GetSpeed(void)
 {
-  return encoder_m1speed;
-}
-
-float Encoder_GetM2Speed(void)
-{
-  return encoder_m2speed;
+  return (encoder_m1speed + encoder_m2speed) / 2.0f;
 }
 
 float Encoder_GetDistance(void)
@@ -35,7 +31,7 @@ void Encoder_Update(float dt)
   int16_t count1 = __HAL_TIM_GET_COUNTER(&htim_E1);
   int16_t count2 = __HAL_TIM_GET_COUNTER(&htim_E2);
 
-  encoder_m1speed = (float)count1 / 1456.0f / dt;
+  encoder_m1speed = -(float)count1 / 1456.0f / dt;
   encoder_m2speed = (float)count2 / 1456.0f / dt;
 
   __HAL_TIM_SET_COUNTER(&htim_E1, 0);

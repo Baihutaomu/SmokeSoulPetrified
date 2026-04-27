@@ -64,6 +64,15 @@ void HWT101_ReadReg(uint8_t addr)
 void HWT101_Init(void)
 {
   HWT101_Port_Init();
+
+  HWT101_SetOutputRate(HWT101_OUTPUT_RATE_50Hz);
+}
+
+void HWT101_SetOutputRate(uint8_t rate)
+{
+  HWT101_WriteReg(HWT101_REG_KEY, HWT101_KEY);
+  HAL_Delay(200);
+  HWT101_WriteReg(HWT101_REG_RRATE, rate);
 }
 
 float HWT101_GetYawSpeed(void)
@@ -113,15 +122,15 @@ void HWT101_ReceiveCallback(uint8_t *data, uint32_t length)
       continue;
     }
     // 活到这说明帧正确
-    // 如果是角速度输出
-    if(data[frameStart + 1] == 0x52) {
-      uint8_t RWzL = data[frameStart + 4];
-      uint8_t RWzH = data[frameStart + 5];
-      uint8_t WzL = data[frameStart + 6];
-      uint8_t WzH = data[frameStart + 7];
-      hwt101_yawSpeedOriginal = (float)(int16_t)((RWzH << 8) | RWzL) / 32768.0f * 2000.0f;
-      hwt101_yawSpeed = (float)(int16_t)((WzH << 8) | WzL) / 32768.0f * 2000.0f;
-    }
+    // 如果是角速度输出，忽略
+    // if(data[frameStart + 1] == 0x52) {
+    //   uint8_t RWzL = data[frameStart + 4];
+    //   uint8_t RWzH = data[frameStart + 5];
+    //   uint8_t WzL = data[frameStart + 6];
+    //   uint8_t WzH = data[frameStart + 7];
+    //   hwt101_yawSpeedOriginal = (float)(int16_t)((RWzH << 8) | RWzL) / 32768.0f * 2000.0f;
+    //   hwt101_yawSpeed = (float)(int16_t)((WzH << 8) | WzL) / 32768.0f * 2000.0f;
+    // }
     // 如果是角度输出0
     if(data[frameStart + 1] == 0x53) {
       uint8_t YawL = data[frameStart + 6];

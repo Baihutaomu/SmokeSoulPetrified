@@ -20,8 +20,8 @@ uint16_t NCHD12_GetValue(void)
 {
   uint16_t value = 0;
 
-  value |= (NCHD12_Port_ReadReg(NCHD12_REG_InputPort0) << 8);
-  value |= NCHD12_Port_ReadReg(NCHD12_REG_InputPort1);
+  value |= NCHD12_Port_ReadReg(NCHD12_REG_InputPort0);
+  value |= ((NCHD12_Port_ReadReg(NCHD12_REG_InputPort1) & 0x0F) << 8);
 
   return value;
 }

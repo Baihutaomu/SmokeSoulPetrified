@@ -55,4 +55,6 @@ uint8_t Console_Received(void)
 void Console_ReceiveCallback(uint8_t *data, uint32_t length)
 {
   memcpy(console_receiveData, data, length);
+  console_receiveData[length] = '\0';
+  console_received = 1;
 }

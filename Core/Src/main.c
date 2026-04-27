@@ -29,8 +29,14 @@
 #include "bsp_key.h"
 #include "bsp_oled.h"
 #include "bsp_pwm.h"
+#include "bsp_encoder.h"
 #include "bsp_console.h"
 #include "bsp_hwt101.h"
+#include "bsp_nchd12.h"
+#include "algo_pid.h"
+#include "app_motor.h"
+#include "app_tracking.h"
+#include <stdlib.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -62,7 +68,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+extern struct PID_t motor_pid_angle;
 /* USER CODE END 0 */
 
 /**
@@ -105,6 +111,7 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USART1_UART_Init();
   MX_I2C3_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 
   // OLED初始化
@@ -113,11 +120,17 @@ int main(void)
   // 开启PWM
   PWM_Start();
 
+  // 开启编码器
+  Encoder_Start();
+
   // 开启串口
   Console_Start();
 
   // 初始化陀螺仪
   HWT101_Init();
+
+  // 初始化灰度传感器
+  NCHD12_Init();
 
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
@@ -136,10 +149,10 @@ int main(void)
   // uint8_t n_k4 = 0;
 
   // PWM测试
-  int16_t pwm1 = 0;
-  int16_t pwm2 = 0;
+  // int16_t pwm1 = 0;
+  // int16_t pwm2 = 0;
 
-  OLED_Printf(1, 1, "Hello PWM");
+  // OLED_Printf(1, 1, "Hello PWM");
 
   // 串口测试
   // OLED_Printf(1, 1, "Hello Serial");
@@ -152,6 +165,24 @@ int main(void)
   //
   // HWT_Test();
 
+  // float v1_t = 0.0f, v2_t = 0.0f;
+  // float v1_c, v2_c;
+
+  uint32_t gray = 0xA5;
+
+  // OLED_Printf(1, 1, "Hello Motor");
+
+  // PWM_SetM1(200);
+
+  OLED_Printf(1, 1, "Hello Grayscale");
+
+  // PWM_SetM2(200);
+
+  // Motor_SetSpeed(0.5f);
+
+  // 测试循迹
+  Tracking_Start();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -160,23 +191,32 @@ int main(void)
   {
     if(Key_Clicked(KEY_1)) {
       // ++n_k1;
-      if(pwm1 < 1000) pwm1 += 100;
+      // if(pwm1 < 1000) pwm1 += 10;
     }
     if(Key_Clicked(KEY_2)) {
       // ++n_k2;
-      if(pwm1 > -1000) pwm1 -= 100;
+      // if(pwm1 > -1000) pwm1 -= 10;
     }
     if(Key_Clicked(KEY_3)) {
       // ++n_k3;
-      if(pwm2 < 1000) pwm2 += 100;
+      // if(pwm2 < 1000) pwm2 += 10;
+      // v1_t += 0.1f;
     }
     if(Key_Clicked(KEY_4)) {
       // ++n_k4;
-      if(pwm2 > -1000) pwm2 -= 100;
+      // if(pwm2 > -1000) pwm2 -= 10;
+      // v1_t -= 0.1f;
     }
 
-    PWM_SetM1(pwm1);
-    PWM_SetM2(pwm2);
+    // 读取编码器
+    // v1_c = Encoder_GetM1Speed();
+    // v2_c = Encoder_GetM2Speed();
+
+    // 读取灰度传感器
+    // gray = NCHD12_GetValue();
+
+    // 设定目标值
+    // Motor_SetSpeed(v1_t);
 
     // OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
     // OLED_Printf(4, 5, "%d", n_k1);
@@ -188,8 +228,25 @@ int main(void)
     // OLED_Printf(3, 1, "s:  %+09.4f", HWT101_GetYawSpeed());
     // OLED_Printf(4, 1, "y:  %+09.4f", HWT101_GetYaw());
 
-    OLED_Printf(2, 1, "PWM1: %d    ", pwm1);
-    OLED_Printf(3, 1, "PWM2: %d    ", pwm2);
+    // OLED_Printf(2, 1, "T  %+05.2f  %+05.2f", v1_t, v2_t);
+    // OLED_Printf(3, 1, "C  %+05.2f  %+05.2f", v1_c, v2_c);
+
+    // OLED_Printf(2, 1, "kp:%+06.1f", motor_pid_angle.kp);
+    // OLED_Printf(3, 1, "ki:%+06.1f", motor_pid_angle.ki);
+    // OLED_Printf(4, 1, "kd:%+06.1f", motor_pid_angle.kd);
+
+    // OLED_Printf(2, 1, "Tar:%+06.1f", motor_pid_angle.target);
+    // OLED_Printf(3, 1, "Act:%+06.1f", motor_pid_angle.current);
+
+    // char num[20];
+    // itoa(gray, num, 2);
+    // OLED_Printf(2, 1, "0x%04X", gray);
+    // OLED_Printf(3, 1, "%s", num);
+    // OLED_Printf(4, 1, "???");
+
+    OLED_Printf(2, 1, "v:%+06.1f", Tracking_GetValue());
+    OLED_Printf(3, 1, "a:%+06.1f", HWT101_GetYaw());
+    OLED_Printf(4, 1, "o:%+06.1f", Tracking_GetOutput());
 
     HAL_Delay(10);
 
@@ -246,14 +303,42 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+// #define list_size 10
+
 void Main_Tick(void)
 {
-  static uint32_t counter = 0;
-  if(++counter >= 1000) {
-    counter = 0;
-
-    // Console_Printf("Hello World\r\n");
-  }
+  // static uint32_t counter1 = 0, counter2 = 0;
+  // static const uint32_t delta = 10;
+  // static float v2 = 0.0f;
+  // static float m2 = 0.0f;
+  // static float l2 = 0.0f;
+  // static const float alpha = 0.1f;
+  // static float list_v[list_size];
+  //
+  // if(++counter1 >= delta) {
+  //   counter1 = 0;
+  //   Encoder_Update((float)delta / 1000.0f);
+  //
+  //   // 原始数据
+  //   v2 = Encoder_GetM2Speed();
+  //
+  //   // 均值滤波
+  //   float sum = 0.0f;
+  //   for(uint8_t i = list_size - 1; i > 0; --i) {
+  //     list_v[i] = list_v[i - 1];
+  //     sum += list_v[i];
+  //   }
+  //   list_v[0] = v2;
+  //   sum += list_v[0];
+  //   m2 = sum / (float)list_size;
+  //
+  //   // 低通滤波
+  //   l2 = l2 * (1.0f - alpha) + alpha * v2;
+  // }
+  //
+  // if(++counter2 >= 20) {
+  //   Console_Printf("%f,%f,%f\r\n", v2, m2, l2);
+  // }
 }
 /* USER CODE END 4 */
 

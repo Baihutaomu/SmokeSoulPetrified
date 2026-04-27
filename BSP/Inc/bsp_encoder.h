@@ -4,8 +4,7 @@
 #include "main.h"
 
 void Encoder_Start(void);
-float Encoder_GetM1Speed(void);
-float Encoder_GetM2Speed(void);
+float Encoder_GetSpeed(void);
 float Encoder_GetDistance(void);
 
 void Encoder_Update(float dt);

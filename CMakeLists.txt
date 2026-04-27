@@ -58,7 +58,12 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_console_port.c
     BSP/Src/bsp_nchd12.c
     BSP/Src/bsp_nchd12_port.c
+    Algo/Src/algo_filter.c
+    Algo/Src/algo_pid.c
     App/Src/app_callback.c
+    App/Src/app_motor.c
+    App/Src/app_tracking.c
+    App/Src/app_coordinate.c
 )
 
 # Add include paths
@@ -84,4 +89,5 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     # Add user defined libraries
 )
 
-target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u _printf_float)
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u_printf_float)
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u_scanf_float)
