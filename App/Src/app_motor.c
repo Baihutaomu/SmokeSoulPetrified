@@ -108,10 +108,19 @@ void Motor_Tick(void)
     }
     PID_Update(&motor_pid_angle);
 
-    PWM_SetM1((int16_t)(motor_pid_speed.output - motor_pid_angle.output));
-    PWM_SetM2((int16_t)(motor_pid_speed.output + motor_pid_angle.output));
-    // PWM_SetM1(PWM_COAST);
-    // PWM_SetM2(PWM_COAST);
+    if(fabsf(motor_pid_speed.target) <= 1000.0f) {
+      PWM_SetM1((int16_t)(motor_pid_speed.output - motor_pid_angle.output));
+      PWM_SetM2((int16_t)(motor_pid_speed.output + motor_pid_angle.output));
+    } else {
+      motor_pid_speed.error_integral = 0.0f;
+      if(motor_pid_speed.target > 0.0f) {
+        PWM_SetM1(PWM_COAST);
+        PWM_SetM2(PWM_COAST);
+      } else {
+        PWM_SetM1(0);
+        PWM_SetM2(0);
+      }
+    }
   }
 
   static uint32_t counter_console = 0;
