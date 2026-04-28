@@ -5,6 +5,7 @@
 #include "bsp_console_port.h"
 #include "app_motor.h"
 #include "app_tracking.h"
+#include "app_coordinate.h"
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
@@ -13,6 +14,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
     Tracking_Tick();
     Motor_Tick();
+    Coordinate_Tick();
 
     Main_Tick();
   }

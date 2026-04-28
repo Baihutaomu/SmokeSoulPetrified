@@ -8,7 +8,7 @@ struct PID_t {
   float error, last_error;
   float error_integral;
   float output_max, output_min;
-  float target, current, output;
+  float target, actual, output;
 };
 
 void PID_Update(struct PID_t *pid);

@@ -18,8 +18,8 @@
 #define MOTOR_FILTER_LIST_SIZE 10
 
 struct PID_t motor_pid_speed = {
-  .kp = 280.0f,
-  .ki = 23.0f,
+  .kp = 1400.0f,
+  .ki = 115.0f,
   .kd = 0.0f,
   .output_max = 500.0f,
   .output_min = -500.0f,
@@ -59,7 +59,6 @@ void Motor_Tick(void)
     counter = 0;
 
     // 接收调试命令 ------------------------------------------------
-
     if(Console_Received()) {
       char *command = (char*)Console_GetReceiveData();
       float var;
@@ -88,37 +87,38 @@ void Motor_Tick(void)
         motor_pid_angle.target = var;
       }
     }
-
     // -----------------------------------------------------------
 
     // 刷新编码器
     Encoder_Update(delta_s);
 
     // 速度环pid
-    motor_pid_speed.current = Filter_Mean(Encoder_GetSpeed(),
+    motor_pid_speed.actual = Filter_Mean(Encoder_GetSpeed(),
       filter_list, MOTOR_FILTER_LIST_SIZE);
     PID_Update(&motor_pid_speed);
 
     // 角度环pid
-    motor_pid_angle.current = HWT101_GetYaw();
-    if(fabsf(motor_pid_angle.current - motor_pid_angle.target) > 180.0f) {
-      if(motor_pid_angle.current > motor_pid_angle.target) {
-        motor_pid_angle.current -= 360.0f;
+    motor_pid_angle.actual = HWT101_GetYaw();
+    if(fabsf(motor_pid_angle.actual - motor_pid_angle.target) > 180.0f) {
+      if(motor_pid_angle.actual > motor_pid_angle.target) {
+        motor_pid_angle.actual -= 360.0f;
       } else {
-        motor_pid_angle.current += 360.0f;
+        motor_pid_angle.actual += 360.0f;
       }
     }
     PID_Update(&motor_pid_angle);
 
     PWM_SetM1((int16_t)(motor_pid_speed.output - motor_pid_angle.output));
     PWM_SetM2((int16_t)(motor_pid_speed.output + motor_pid_angle.output));
+    // PWM_SetM1(PWM_COAST);
+    // PWM_SetM2(PWM_COAST);
   }
 
   static uint32_t counter_console = 0;
 
   if(counter_console >= 10) {
     counter_console = 0;
-    Console_Printf("%f,%f,%f\r\n",
-      motor_pid_angle.target, motor_pid_angle.current, motor_pid_angle.output);
+    // Console_Printf("%f,%f,%f\r\n",
+    //   motor_pid_angle.target, motor_pid_angle.actual, motor_pid_angle.output);
   }
 }

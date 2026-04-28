@@ -5,6 +5,8 @@
 #include "algo_pid.h"
 #include "app_motor.h"
 
+#define TRACKING_SENSER_DISTANCE 0.085f
+
 struct PID_t tracking_pid = {
   .kp = 2.0f,
   .ki = 0.0f,
@@ -13,14 +15,26 @@ struct PID_t tracking_pid = {
   .output_min = -30.0f,
 };
 
+uint8_t tracking_trustworthy;
+
 void Tracking_Start(void)
 {
-  Motor_SetSpeed(0.4f);
+  Motor_SetSpeed(0.05f);
+}
+
+uint8_t Tracking_IsTrustworthy(void)
+{
+  return tracking_trustworthy;
 }
 
 float Tracking_GetValue(void)
 {
-  return tracking_pid.current;
+  return tracking_pid.actual / 100.0f;
+}
+
+float Tracking_GetSenserDistance(void)
+{
+  return TRACKING_SENSER_DISTANCE;
 }
 
 float Tracking_GetOutput(void)
@@ -58,12 +72,13 @@ void Tracking_Tick(void)
     }
     // 如果有检测到线，刷新pid
     if(cnt) {
+      tracking_trustworthy = 1;
       value /= (float)cnt;
       value -= 5.5f;  // 将线在正中间作为0;
       // 计算pid
-      tracking_pid.current = value;
+      tracking_pid.actual = value;
       PID_Update(&tracking_pid);
-      float output_angle = HWT101_GetYaw() + tracking_pid.output;
+      float output_angle = HWT101_GetYaw() - tracking_pid.output;
       if(output_angle > 180.0f) {
         output_angle -= 360.0f;
       }
@@ -71,6 +86,8 @@ void Tracking_Tick(void)
         output_angle += 360.0f;
       }
       Motor_SetAngle(output_angle);
+    } else {
+      tracking_trustworthy = 0;
     }
   }
 }

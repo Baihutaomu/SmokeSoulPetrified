@@ -5,6 +5,8 @@
 #define htim_E1 htim2
 #define htim_E2 htim3
 
+#define ENCODER_CIRCUMFERENCE 0.2047f
+
 float encoder_m1speed;
 float encoder_m2speed;
 float encoder_distance;
@@ -26,13 +28,18 @@ float Encoder_GetDistance(void)
   return encoder_distance;
 }
 
+void Encoder_SetDistance(float distance)
+{
+  encoder_distance = distance;
+}
+
 void Encoder_Update(float dt)
 {
   int16_t count1 = __HAL_TIM_GET_COUNTER(&htim_E1);
   int16_t count2 = __HAL_TIM_GET_COUNTER(&htim_E2);
 
-  encoder_m1speed = -(float)count1 / 1456.0f / dt;
-  encoder_m2speed = (float)count2 / 1456.0f / dt;
+  encoder_m1speed = -(float)count1 / 1456.0f / dt * ENCODER_CIRCUMFERENCE;
+  encoder_m2speed = (float)count2 / 1456.0f / dt * ENCODER_CIRCUMFERENCE;
 
   __HAL_TIM_SET_COUNTER(&htim_E1, 0);
   __HAL_TIM_SET_COUNTER(&htim_E2, 0);

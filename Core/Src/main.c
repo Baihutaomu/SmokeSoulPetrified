@@ -69,6 +69,10 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 extern struct PID_t motor_pid_angle;
+extern float Coordinate_x;
+extern float Coordinate_y;
+extern float Coordinate_lineX[128];
+extern float Coordinate_lineY[128];
 /* USER CODE END 0 */
 
 /**
@@ -183,6 +187,14 @@ int main(void)
   // 测试循迹
   Tracking_Start();
 
+  // Motor_SetSpeed(0.1f);
+  //
+  // HAL_Delay(10000);
+  //
+  // Motor_SetSpeed(0.0f);
+
+  // OLED_Printf(2, 1, "%f", Encoder_GetDistance());
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -244,9 +256,9 @@ int main(void)
     // OLED_Printf(3, 1, "%s", num);
     // OLED_Printf(4, 1, "???");
 
-    OLED_Printf(2, 1, "v:%+06.1f", Tracking_GetValue());
-    OLED_Printf(3, 1, "a:%+06.1f", HWT101_GetYaw());
-    OLED_Printf(4, 1, "o:%+06.1f", Tracking_GetOutput());
+    OLED_Printf(2, 1, "v:%+06.3f", Tracking_GetValue());
+    OLED_Printf(3, 1, "x:%+06.3f", Coordinate_x);
+    OLED_Printf(4, 1, "y:%+06.3f", Coordinate_y);
 
     HAL_Delay(10);
 
@@ -307,7 +319,7 @@ void SystemClock_Config(void)
 
 void Main_Tick(void)
 {
-  // static uint32_t counter1 = 0, counter2 = 0;
+  static uint32_t counter1 = 0, counter2 = 0;
   // static const uint32_t delta = 10;
   // static float v2 = 0.0f;
   // static float m2 = 0.0f;
@@ -336,8 +348,12 @@ void Main_Tick(void)
   //   l2 = l2 * (1.0f - alpha) + alpha * v2;
   // }
   //
-  // if(++counter2 >= 20) {
-  //   Console_Printf("%f,%f,%f\r\n", v2, m2, l2);
+
+  // if(++counter2 >= 1000) {
+  //   counter2 = 0;
+  //   ++counter1;
+  //   Console_Printf("point:%f:%f\r\n",
+  //                  (float)counter1 / 100.0f, (float)counter1 / 100.0f);
   // }
 }
 /* USER CODE END 4 */

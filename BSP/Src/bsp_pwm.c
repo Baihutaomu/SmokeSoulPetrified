@@ -26,7 +26,7 @@ void PWM_Start(void)
 void PWM_Set(TIM_HandleTypeDef* htimA, uint32_t channelA,
              TIM_HandleTypeDef* htimB, uint32_t channelB, int16_t duty)
 {
-  if(duty != PWM_COAST) {
+  if(duty != PWM_COAST && duty != -PWM_COAST) {
     if(duty > PWM_DUTY_MAX) {
       duty = PWM_DUTY_MAX;
     }

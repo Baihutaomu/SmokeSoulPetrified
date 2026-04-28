@@ -22,7 +22,7 @@ void HWT101_Port_Transmit(uint8_t *data, uint32_t length)
 void HWT101_Port_ReceiveCallback(uint32_t length)
 {
   // DEBUG 发送陀螺仪发送的内容
-  Console_Transmit(hwt101_port_rxBuffer, length);
+  // Console_Transmit(hwt101_port_rxBuffer, length);
 
   // 调用HWT101模块接收回调
   HWT101_ReceiveCallback(hwt101_port_rxBuffer, length);

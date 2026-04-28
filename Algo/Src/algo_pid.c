@@ -3,7 +3,7 @@
 void PID_Update(struct PID_t *pid)
 {
   // 计算误差
-  pid->error = pid->target - pid->current;
+  pid->error = pid->target - pid->actual;
   // 更新积分
   if(pid->ki != 0.0f) {   // 存在ki时才累计误差积分
     pid->error_integral += pid->error;
