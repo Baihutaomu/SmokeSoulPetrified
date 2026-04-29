@@ -18,9 +18,14 @@ void Encoder_Start(void)
   HAL_TIM_Encoder_Start(&htim_E2, TIM_CHANNEL_ALL);
 }
 
-float Encoder_GetSpeed(void)
+float Encoder_GetM1Speed(void)
 {
-  return (encoder_m1speed + encoder_m2speed) / 2.0f;
+  return encoder_m1speed;
+}
+
+float Encoder_GetM2Speed(void)
+{
+  return encoder_m2speed;
 }
 
 float Encoder_GetDistance(void)

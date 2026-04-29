@@ -10,6 +10,4 @@ float Tracking_GetSenserDistance(void);
 
 void Tracking_Tick(void);
 
-float Tracking_GetOutput(void);
-
 #endif
