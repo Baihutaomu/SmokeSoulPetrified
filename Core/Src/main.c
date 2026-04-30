@@ -116,6 +116,7 @@ int main(void)
   MX_USART1_UART_Init();
   MX_I2C3_Init();
   MX_I2C1_Init();
+  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
 
   // OLED初始化

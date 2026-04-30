@@ -9,6 +9,7 @@
 void Motor_Init(void);
 void Motor_SetSpeed(float speed);
 void Motor_SetAngle(float angle);
+float Motor_GetFilteredSpeed(void);
 
 void Motor_Tick(void);
 

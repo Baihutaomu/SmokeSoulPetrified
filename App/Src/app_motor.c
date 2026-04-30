@@ -10,10 +10,6 @@
 #include "bsp_console.h"
 #include "stdio.h"
 
-/*
- *
- */
-
 #define MOTOR_PID_FREQ 100
 #define MOTOR_FILTER_LIST_SIZE 10
 
@@ -39,6 +35,8 @@ struct PID_t motor_pid_angle = {
   .output_min = -0.05f,
 };
 
+float motor_filteredSpeed;
+
 float motor_targetSpeed;
 
 void Motor_Init(void)
@@ -54,6 +52,11 @@ void Motor_SetSpeed(float speed)
 void Motor_SetAngle(float angle)
 {
   motor_pid_angle.target = angle;
+}
+
+float Motor_GetFilteredSpeed(void)
+{
+  return motor_filteredSpeed;
 }
 
 void Motor_Tick(void)
@@ -123,6 +126,7 @@ void Motor_Tick(void)
       m1filter_list, MOTOR_FILTER_LIST_SIZE);
     motor_pid_m2speed.actual = Filter_Mean(Encoder_GetM2Speed(),
       m2filter_list, MOTOR_FILTER_LIST_SIZE);
+    motor_filteredSpeed = (motor_pid_m1speed.actual + motor_pid_m2speed.actual) / 2.0f;
     // 刷新pid
     PID_Update(&motor_pid_m1speed);
     PID_Update(&motor_pid_m2speed);

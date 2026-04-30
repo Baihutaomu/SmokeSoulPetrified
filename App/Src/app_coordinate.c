@@ -17,6 +17,12 @@ float Coordinate_lineX[LINE_LIST_SIZE];
 float Coordinate_lineY[LINE_LIST_SIZE];
 uint32_t Coordinate_lineIndex = 0;
 
+void Coordinate_Get(float *x, float *y)
+{
+  *x = Coordinate_x;
+  *y = Coordinate_y;
+}
+
 void Coordinate_Tick(void)
 {
   static uint32_t counter_updatePosition = 0;
@@ -58,13 +64,13 @@ void Coordinate_Tick(void)
         y += cos_a * value;
         Coordinate_lineX[Coordinate_lineIndex] = x;
         Coordinate_lineY[Coordinate_lineIndex] = y;
-        Console_Printf("point:%f:%f\r\npos:%f:%f\r\n",
-          x, y, Coordinate_x, Coordinate_y);
+        // Console_Printf("point:%f:%f\r\npos:%f:%f\r\n",
+        //   x, y, Coordinate_x, Coordinate_y);
         if(Coordinate_lineIndex < LINE_LIST_SIZE - 1) {
           // ++Coordinate_lineIndex;
         }
       } else {
-        Console_Printf("pos:%f:%f\r\n", Coordinate_x, Coordinate_y);
+        // Console_Printf("pos:%f:%f\r\n", Coordinate_x, Coordinate_y);
       }
     }
   }

@@ -19,8 +19,7 @@ uint8_t tracking_trustworthy;
 
 void Tracking_Start(void)
 {
-  // Motor_SetSpeed(0.05f);
-  Motor_SetSpeed(0.0f);
+
 }
 
 uint8_t Tracking_IsTrustworthy(void)
