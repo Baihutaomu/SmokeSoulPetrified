@@ -14,13 +14,13 @@ void NCHD12_Port_WriteReg(uint8_t addr, uint8_t data)
   uint8_t tx_buffer[2];
   tx_buffer[0] = addr;
   tx_buffer[1] = data;
-  HAL_I2C_Master_Transmit(&hi2c1, NCHD12_ADDR, tx_buffer, 2, 100);
+  HAL_I2C_Master_Transmit(&hi2c3, NCHD12_ADDR, tx_buffer, 2, 100);
 }
 
 uint8_t NCHD12_Port_ReadReg(uint8_t addr)
 {
   uint8_t data = 0x00;
-  HAL_I2C_Master_Transmit(&hi2c1, NCHD12_ADDR, &addr, 1, HAL_MAX_DELAY);
-  HAL_I2C_Master_Receive(&hi2c1, NCHD12_ADDR, &data, 1, 100);
+  HAL_I2C_Master_Transmit(&hi2c3, NCHD12_ADDR, &addr, 1, HAL_MAX_DELAY);
+  HAL_I2C_Master_Receive(&hi2c3, NCHD12_ADDR, &data, 1, 100);
   return data;
 }

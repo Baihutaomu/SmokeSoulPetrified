@@ -31,8 +31,8 @@ struct PID_t motor_pid_angle = {
   .kp = 0.005f,
   .ki = 0.0f,
   .kd = 0.0f,
-  .output_max = 0.05f,
-  .output_min = -0.05f,
+  .output_max = 0.1f,
+  .output_min = -0.1f,
 };
 
 float motor_filteredSpeed;
@@ -70,38 +70,6 @@ void Motor_Tick(void)
 
   if(++counter >= delta_ms) {
     counter = 0;
-
-    // 以下内容即将作废，之后会在控制台模块建立统一的命令解码分发系统
-    // 接收调试命令 ------------------------------------------------
-    // if(Console_Received()) {
-    //   char *command = (char*)Console_GetReceiveData();
-    //   float var;
-    //   if(sscanf(command, "skp:%f", &var) == 1) {
-    //     motor_pid_speed.kp = var;
-    //   }
-    //   if(sscanf(command, "ski:%f", &var) == 1) {
-    //     motor_pid_speed.ki = var;
-    //   }
-    //   if(sscanf(command, "skd:%f", &var) == 1) {
-    //     motor_pid_speed.kd = var;
-    //   }
-    //   if(sscanf(command, "star:%f", &var) == 1) {
-    //     motor_pid_speed.target = var;
-    //   }
-    //   if(sscanf(command, "akp:%f", &var) == 1) {
-    //     motor_pid_angle.kp = var;
-    //   }
-    //   if(sscanf(command, "aki:%f", &var) == 1) {
-    //     motor_pid_angle.ki = var;
-    //   }
-    //   if(sscanf(command, "akd:%f", &var) == 1) {
-    //     motor_pid_angle.kd = var;
-    //   }
-    //   if(sscanf(command, "atar:%f", &var) == 1) {
-    //     motor_pid_angle.target = var;
-    //   }
-    // }
-    // -----------------------------------------------------------
 
     // 刷新编码器
     Encoder_Update(delta_s);

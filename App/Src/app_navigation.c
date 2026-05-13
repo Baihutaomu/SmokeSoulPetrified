@@ -10,27 +10,30 @@
 
 #define DtoR 0.01745329f
 
+const float navigation_trackingDistance = 0.08f;
+
 float navigation_speed;
 
-int8_t navigation_staCirDir;
-int8_t navigation_tarCirDir;
-float navigation_staCirX;
-float navigation_staCirY;
-float navigation_tarCirX;
-float navigation_tarCirY;
-float navigation_staAng;
-float navigation_staPoiAng;
-float navigation_tarAng;
-float navigation_tarPoiAng;
-float navigation_staPoiX;
-float navigation_staPoiY;
-float navigation_tarPoiX;
-float navigation_tarPoiY;
-float navigation_r;
-float navigation_distance;
-uint8_t navigation_reachTarget;
+uint8_t navigation_staCirDir;
+uint8_t navigation_tarCirDir;
+float navigation_staCirX;   // 开始圆心坐标x
+float navigation_staCirY;   // 开始圆心坐标y
+float navigation_tarCirX;   // 目标圆心坐标x
+float navigation_tarCirY;   // 目标圆心坐标y
+float navigation_staAng;    // 开始点在开始圆上的角度
+float navigation_staPoiAng; // 开始切点在开始圆上的角度
+float navigation_tarAng;    // 目标点在目标圆上的角度
+float navigation_tarPoiAng; // 目标切点在目标圆上的角度
+float navigation_staPoiX;   // 开始切点坐标x
+float navigation_staPoiY;   // 开始切点坐标y
+float navigation_tarPoiX;   // 目标切点坐标x
+float navigation_tarPoiY;   // 目标切点坐标y
+float navigation_r;         // 圆半径，即转弯半径
+float navigation_distance;  // 当前在整条路径中已经行驶的路程
+uint8_t navigation_reachTarget;   // 是否已经到达目标点
 
-uint8_t navigation_navigating;
+uint8_t navigation_navigating;    // 是否正在导航
+uint8_t navigation_motorControl;  // 当前是否有电机控制权
 
 struct PID_t navigation_pid_distance = {
   .kp = 0.0f,
@@ -39,6 +42,16 @@ struct PID_t navigation_pid_distance = {
   .output_max = 0.05f,
   .output_min = 0.05f,
 };
+
+void Navigation_MotorControlStart(void)
+{
+  navigation_motorControl = 1;
+}
+
+void Navigation_MotorControlStop(void)
+{
+  navigation_motorControl = 0;
+}
 
 void Navigation_SetSpeed(float speed)
 {
@@ -52,8 +65,14 @@ void Navigation_SetStepTarget(float x, float y)
   Coordinate_Get(&x_ori, &y_ori);
   float dx = x - x_ori;
   float dy = y - y_ori;
-  float targetAngle = atan2f(dy, dx);
-  Motor_SetAngle(targetAngle);
+  float targetAngle = atan2f(dy, dx) / DtoR;
+  // 如果当前拥有电机控制权，设置角度
+  if(navigation_motorControl) {
+    Motor_SetAngle(targetAngle);
+  }
+  // 发送到上位机
+  Console_Printf("point:%f:%f\r\npos:%f:%f\r\n",
+    x, y, x_ori, y_ori);
 }
 
 void Navigation_SetTarget(float x_tar, float y_tar, float angle_tar, float r)
@@ -116,6 +135,14 @@ void Navigation_SetTarget(float x_tar, float y_tar, float angle_tar, float r)
     CBy = CB2y;
     CB_num = 2;
   }
+  // 保存关于圆的数据
+  navigation_staCirX = CAx;
+  navigation_staCirY = CAy;
+  navigation_tarCirX = CBx;
+  navigation_tarCirY = CBy;
+  navigation_r = r;
+  navigation_staCirDir = CA_num;
+  navigation_tarCirDir = CB_num;
   // 一些向量
   float vx = CBx - CAx;   // 两圆心之间的向量，由原指向目标
   float vy = CBy - CAy;
@@ -153,7 +180,16 @@ void Navigation_SetTarget(float x_tar, float y_tar, float angle_tar, float r)
       PBy = CBy - ny * r;
     }
     // 计算完了？
-
+    // 保存切点
+    navigation_staPoiX = PAx;
+    navigation_staPoiY = PAy;
+    navigation_tarPoiX = PBx;
+    navigation_tarPoiY = PBy;
+    // 计算角度
+    navigation_staAng = atan2f(v_ori_y, v_ori_x) / DtoR;
+    navigation_staPoiAng = atan2f(PAy - CAy, PAx - CAx) / DtoR;
+    navigation_tarAng = atan2f(y_tar - CBy, x_tar - CBx) / DtoR;
+    navigation_tarPoiAng = atan2f(PBy - CBy, PBx - CBx) / DtoR;
   } else {
     // 一些中间变量（sin和cos）
     float s = 2.0f * r / d;
@@ -187,8 +223,24 @@ void Navigation_SetTarget(float x_tar, float y_tar, float angle_tar, float r)
       PBy = CBy - r * (s * uy - c * ny);
     }
     // 计算完了？
+    // 保存切点
+    navigation_staPoiX = PAx;
+    navigation_staPoiY = PAy;
+    navigation_tarPoiX = PBx;
+    navigation_tarPoiY = PBy;
+    // 计算角度
+    navigation_staAng = atan2f(v_ori_y, v_ori_x) / DtoR;
+    navigation_staPoiAng = atan2f(PAy - CAy, PAx - CAx) / DtoR;
+    navigation_tarAng = atan2f(y_tar - CBy, x_tar - CBx) / DtoR;
+    navigation_tarPoiAng = atan2f(PBy - CBy, PBx - CBx) / DtoR;
   }
+  Console_Printf("circle:%f:%f:%f\r\ncircle:%f:%f:%f\r\nline:%f:%f:%f:%f\r\n",
+    CAx, CAy, r, CBx, CBy, r,
+    navigation_staPoiX, navigation_staPoiY, navigation_tarPoiX, navigation_tarPoiY);
+  HAL_Delay(100);
+  navigation_distance = 0.0f;
   navigation_navigating = 1;
+  navigation_reachTarget = 0;
 }
 
 uint8_t Navigation_ReachTarget(void)
@@ -199,23 +251,22 @@ uint8_t Navigation_ReachTarget(void)
 void Navigation_GetDistancePoint(float dis, float *x, float *y)
 {
   // 计算第一段圆弧的长度
-  float da = navigation_staPoiAng - navigation_staAng;
-  if(da > 180.0f) da -= 360.0f;
-  if(da < -180.0f) da += 360.0f;
-  float l1 = da / DtoR * navigation_r;
+  float da = fabsf(navigation_staPoiAng - navigation_staAng);
+  if(da > 180.0f) da = 360.0f - da;
+  float l1 = da * DtoR * navigation_r;
   // 计算直线的长度
   float dx = navigation_tarPoiX - navigation_staPoiX;
   float dy = navigation_tarPoiY - navigation_staPoiY;
   float l2 = sqrtf(dx * dx + dy * dy);
   // 计算第二段圆弧的长度
-  da = navigation_tarPoiAng - navigation_tarAng;
-  if(da > 180.0f) da -= 360.0f;
-  if(da < -180.0f) da += 360.0f;
-  float l3 = da / DtoR * navigation_r;
+  da = fabsf(navigation_tarPoiAng - navigation_tarAng);
+  if(da > 180.0f) da = 360.0f - da;
+  float l3 = da * DtoR * navigation_r;
+  l3 += navigation_trackingDistance;
 
   // 分别考虑目标位置在三段线上的情况
-  if(dis < l1) {
-    if(navigation_staCirDir > 0) {
+  if(dis < l1) {    // 当前在第一段圆弧上
+    if(navigation_staCirDir == 2) {
       float rad = navigation_staAng * DtoR + dis / navigation_r;
       *x = navigation_staCirX + navigation_r * cosf(rad);
       *y = navigation_staCirY + navigation_r * sinf(rad);
@@ -224,18 +275,20 @@ void Navigation_GetDistancePoint(float dis, float *x, float *y)
       *x = navigation_staCirX + navigation_r * cosf(rad);
       *y = navigation_staCirY + navigation_r * sinf(rad);
     }
-  } else if(dis < l1 + l2) {
-    float d = dis - l1;
+  } else if(dis < l1 + l2) {  // 当前在中间的直线上
+    // 为了减少直线段的左右摆动，这里改为只要在直线上就直接返回直线末端点的坐标
+    // float d = dis - l1;
+    float d = l2;
     *x = navigation_staPoiX + dx / l2 * d;
     *y = navigation_staPoiY + dy / l2 * d;
-  } else if(dis < l1 + l2 + l3) {
+  } else if(dis < l1 + l2 + l3) {   // 当前在第二段圆弧上
     float d = dis - l1 - l2;
-    if(navigation_tarCirDir > 0) {
-      float rad = navigation_tarAng * DtoR + d / navigation_r;
+    if(navigation_tarCirDir == 2) {
+      float rad = navigation_tarPoiAng * DtoR + d / navigation_r;
       *x = navigation_tarCirX + navigation_r * cosf(rad);
       *y = navigation_tarCirY + navigation_r * sinf(rad);
     } else {
-      float rad = navigation_tarAng * DtoR - d / navigation_r;
+      float rad = navigation_tarPoiAng * DtoR - d / navigation_r;
       *x = navigation_tarCirX + navigation_r * cosf(rad);
       *y = navigation_tarCirY + navigation_r * sinf(rad);
     }
@@ -249,7 +302,6 @@ void Navigation_Tick(void)
   static uint32_t counter = 0;
   static const uint32_t delta_ms = 100;
   static const float delta_s = (float)delta_ms / 1000.0f;
-  static const float trackingDistance = 0.02f;
 
   if(++counter >= delta_ms) {
     counter = 0;
@@ -259,7 +311,7 @@ void Navigation_Tick(void)
       float stepTarX = 0.0f;
       float stepTarY = 0.0f;
       Navigation_GetDistancePoint(
-        navigation_distance + trackingDistance, &stepTarX, &stepTarY);
+        navigation_distance + navigation_trackingDistance, &stepTarX, &stepTarY);
       // 如果当前未抵达目标，继续计算
       if(!navigation_reachTarget) {
         // 将目标点设为当前步的目标
@@ -272,10 +324,15 @@ void Navigation_Tick(void)
         float disX = stepTarX - curX;
         float disY = stepTarY - curY;
         float curDis = sqrtf(disX * disX + disY * disY);
-        navigation_pid_distance.target = trackingDistance;
+        navigation_pid_distance.target = navigation_trackingDistance;
         navigation_pid_distance.actual = curDis;
         PID_Update(&navigation_pid_distance);
-        Motor_SetSpeed(navigation_speed + navigation_pid_distance.output);
+        // 如果当前拥有电机控制权，设定电机速度
+        if(navigation_motorControl) {
+          Motor_SetSpeed(navigation_speed/* + navigation_pid_distance.output*/);
+        } else {
+          navigation_pid_distance.error_integral = 0.0f;
+        }
       } else {  // 如果已经到达目标，停止导航
         navigation_navigating = 0;
       }

@@ -12,7 +12,7 @@ void OLED_Port_Init(void)
 void OLED_Port_WriteCommand(uint8_t command)
 {
   uint8_t buf[2] = {0x00, command};
-  HAL_I2C_Master_Transmit(&hi2c2, OLED_I2C_ADDR, buf, 2, HAL_MAX_DELAY);
+  HAL_I2C_Master_Transmit(&hi2c2, OLED_I2C_ADDR, buf, 2, 10);
 }
 
 void OLED_Port_WriteData(const uint8_t *data, uint8_t length)
@@ -21,5 +21,5 @@ void OLED_Port_WriteData(const uint8_t *data, uint8_t length)
   for(uint8_t i = 0; i < length; i++) {
     buf[i + 1] = data[i];
   }
-  HAL_I2C_Master_Transmit(&hi2c2, OLED_I2C_ADDR, buf, length + 1, HAL_MAX_DELAY);
+  HAL_I2C_Master_Transmit(&hi2c2, OLED_I2C_ADDR, buf, length + 1, 10);
 }
