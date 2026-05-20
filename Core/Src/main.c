@@ -27,17 +27,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "bsp_key.h"
-#include "bsp_oled.h"
-#include "bsp_pwm.h"
-#include "bsp_encoder.h"
-#include "bsp_console.h"
-#include "bsp_hwt101.h"
-#include "bsp_nchd12.h"
-#include "algo_pid.h"
-#include "app_motor.h"
-#include "app_tracking.h"
-#include <stdlib.h>
 #include "app.h"
 /* USER CODE END Includes */
 
@@ -70,11 +59,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-extern struct PID_t motor_pid_angle;
-extern float Coordinate_x;
-extern float Coordinate_y;
-extern float Coordinate_lineX[128];
-extern float Coordinate_lineY[128];
+
 /* USER CODE END 0 */
 
 /**
@@ -124,61 +109,6 @@ int main(void)
 
   App_Init();
 
-  // OLED测试
-  // OLED_Printf(1, 1, "Hello World");
-  // OLED_Printf(2, 1, "    K1 K2 K3 K4 ");
-  // OLED_Printf(3, 1, "p:");
-  // OLED_Printf(4, 1, "n:");
-
-  // 按键测试
-  // uint8_t n_k1 = 0;
-  // uint8_t n_k2 = 0;
-  // uint8_t n_k3 = 0;
-  // uint8_t n_k4 = 0;
-
-  // PWM测试
-  // int16_t pwm1 = 0;
-  // int16_t pwm2 = 0;
-
-  // OLED_Printf(1, 1, "Hello PWM");
-
-  // 串口测试
-  // OLED_Printf(1, 1, "Hello Serial");
-
-  // 陀螺仪测试
-  // OLED_Printf(1, 1, "Hello HWT101");
-  //
-  // // 进行一个的延时
-  // HAL_Delay(2000);
-  //
-  // HWT_Test();
-
-  // float v1_t = 0.0f, v2_t = 0.0f;
-  // float v1_c, v2_c;
-
-  // uint32_t gray = 0xA5;
-
-  // OLED_Printf(1, 1, "Hello Motor");
-
-  // PWM_SetM1(200);
-
-  OLED_Printf(1, 1, "Hello Grayscale");
-
-  // PWM_SetM2(200);
-
-  // Motor_SetSpeed(0.5f);
-
-  // 测试循迹
-  // Tracking_MotorControlStart(0.05f);
-
-  // Motor_SetSpeed(0.1f);
-  //
-  // HAL_Delay(10000);
-  //
-  // Motor_SetSpeed(0.0f);
-
-  // OLED_Printf(2, 1, "%f", Encoder_GetDistance());
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -186,46 +116,6 @@ int main(void)
   while (1)
   {
     App_Process();
-
-    // 读取编码器
-    // v1_c = Encoder_GetM1Speed();
-    // v2_c = Encoder_GetM2Speed();
-
-    // 读取灰度传感器
-    // gray = NCHD12_GetValue();
-
-    // 设定目标值
-    // Motor_SetSpeed(v1_t);
-
-    // OLED_Printf(3, 5, "%d  %d  %d  %d", Key_Pressed(KEY_1), Key_Pressed(KEY_2), Key_Pressed(KEY_3), Key_Pressed(KEY_4));
-    // OLED_Printf(4, 5, "%d", n_k1);
-    // OLED_Printf(4, 8, "%d", n_k2);
-    // OLED_Printf(4, 11, "%d", n_k3);
-    // OLED_Printf(4, 14, "%d", n_k4);
-
-    // OLED_Printf(2, 1, "os: %+09.4f", HWT101_GetYawSpeedOriginal());
-    // OLED_Printf(3, 1, "s:  %+09.4f", HWT101_GetYawSpeed());
-    // OLED_Printf(4, 1, "y:  %+09.4f", HWT101_GetYaw());
-
-    // OLED_Printf(2, 1, "T  %+05.2f  %+05.2f", v1_t, v2_t);
-    // OLED_Printf(3, 1, "C  %+05.2f  %+05.2f", v1_c, v2_c);
-
-    // OLED_Printf(2, 1, "kp:%+06.1f", motor_pid_angle.kp);
-    // OLED_Printf(3, 1, "ki:%+06.1f", motor_pid_angle.ki);
-    // OLED_Printf(4, 1, "kd:%+06.1f", motor_pid_angle.kd);
-
-    // OLED_Printf(2, 1, "Tar:%+06.1f", motor_pid_angle.target);
-    // OLED_Printf(3, 1, "Act:%+06.1f", motor_pid_angle.current);
-
-    // char num[20];
-    // itoa(gray, num, 2);
-    // OLED_Printf(2, 1, "0x%04X", gray);
-    // OLED_Printf(3, 1, "%s", num);
-    // OLED_Printf(4, 1, "???");
-
-    // OLED_Printf(2, 1, "v:%+06.3f", Tracking_GetValue());
-    // OLED_Printf(3, 1, "x:%+06.3f", Coordinate_x);
-    // OLED_Printf(4, 1, "y:%+06.3f", Coordinate_y);
 
     /* USER CODE END WHILE */
 
