@@ -23,13 +23,22 @@ char pilot_curModeName[16];
 enum Pilot_Status pilot_state = PILOT_START;
 
 float pilot_speed;
+int8_t pilot_n = -1;
 
-void Pilot_Start(float speed)
+void Pilot_Start(float speed, int8_t n)
 {
   pilot_speed = speed;
+  pilot_n = n;
+  // 启动电机
   Motor_SetSpeed(pilot_speed);
   strcpy(pilot_curModeName, "Start   ");
-  Coordinate_EnableConsole(1);
+  // 不开启控制台输出
+  Coordinate_EnableConsole(0);
+}
+
+int8_t Pilot_GetN(void)
+{
+  return pilot_n;
 }
 
 char *Pilot_GetCurModeName(void)
@@ -91,11 +100,17 @@ void Pilot_Process(void)
   switch(pilot_state) {
     case PILOT_START:
       // 在开始状态，如果找到线，切换至巡线模式
-      if(Tracking_FindLine()) {
-        // 电机控制权交给循迹模块
-        Tracking_MotorControlStart(pilot_speed);
-        pilot_state = PILOT_TRACKING;
-        strcpy(pilot_curModeName, "Tracking");
+      if(pilot_n) {
+        if(pilot_n > 0) --pilot_n;
+        if(Tracking_FindLine()) {
+          // 电机控制权交给循迹模块
+          Tracking_MotorControlStart(pilot_speed);
+          pilot_state = PILOT_TRACKING;
+          strcpy(pilot_curModeName, "Tracking");
+        }
+      } else {
+        Motor_SetSpeed(0.0f);
+        strcpy(pilot_curModeName, "Stop    ");
       }
       break;
     case PILOT_TRACKING:

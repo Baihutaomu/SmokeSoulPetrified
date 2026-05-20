@@ -41,9 +41,18 @@ void App_Init(void)
   // 开启主Tick
   HAL_TIM_Base_Start_IT(&htim7);
 
-  HAL_Delay(1000);
+  int8_t n = 1;
+  while(!Key_Clicked(KEY_3)) {
+    if(Key_Clicked(KEY_1)) {
+      if(n < 10) ++n;
+    }
+    if(Key_Clicked(KEY_2)) {
+      if(n > -1) --n;
+    }
+    OLED_Printf(1, 1, "Num: %d  ", n);
+  }
 
-  Pilot_Start(0.15f);
+  Pilot_Start(0.15f, n);
 }
 
 void App_Process(void)
@@ -69,6 +78,7 @@ void App_Process(void)
 
   Pilot_Process();
 
+  OLED_Printf(1, 1, "Num: %d  ", Pilot_GetN());
   OLED_Printf(2, 1, "Mode: %s", Pilot_GetCurModeName());
 }
 
